@@ -1,0 +1,134 @@
+{% load static %}
+<!-- partial:partials/_navbar.html -->
+<header class="mdc-top-app-bar border-bottom shadow">
+    <div class="mdc-top-app-bar__row">
+        <div class="mdc-top-app-bar__section mdc-top-app-bar__section--align-start">
+            <button class="material-icons mdc-top-app-bar__navigation-icon mdc-icon-button sidebar-toggler">menu</button>
+        </div>
+        <div class="mdc-top-app-bar__section mdc-top-app-bar__section--align-end mdc-top-app-bar__section-right">
+
+            <!-- Profile Dropdown (Only Admin inside) -->
+            <div class="menu-button-container menu-profile d-none d-md-block">
+                <button class="mdc-button mdc-menu-button">
+                    <!--                    <span class="d-flex align-items-center">-->
+                    <!--                        <span class="figure">-->
+                    <!--                            <img src="{% static 'posAPP/assets/material-admin/images/faces/ava.jpg' %}" alt="user" class="user">-->
+                    <!--                        </span>-->
+                    <!--                         In the TopNavigation.html file, find the profile section and update: -->
+                    <!--                        <span class="user-name">{{ user.first_name|default:user.username }}</span>-->
+                    <!--                    </span>-->
+                    <!-- In the TopNavigation.html file, find the profile section and update: -->
+                    <span class="user-name">
+                        {{ user.full_name|default:user.username }}
+                        <small class="d-block text-muted" style="font-size: 11px;">
+                            {% if user.user_type == 'staff' %}
+                                Staff User
+                            {% elif user.user_type == 'customer' %}
+                                Customer
+                            {% endif %}
+                        </small>
+                    </span>
+                </button>
+                <div class="mdc-menu mdc-menu-surface" tabindex="-1">
+                    <ul class="mdc-list" role="menu" aria-hidden="true" aria-orientation="vertical">
+                        <!-- In TopNavigation.html, update the admin link -->
+                        <li class="mdc-list-item" role="menuitem">
+                            <a class="text-dark" href="#" onclick="handleAdminRedirect(); return false;">
+                                <div class="item-thumbnail item-thumbnail-icon-only">
+                                    <i class="mdi mdi-settings-outline text-dark"></i>
+                                </div>
+                                <div class="item-content d-flex align-items-start flex-column justify-content-center">
+                                    <h6 class="item-subject font-weight-normal">
+                                        Admin
+                                    </h6>
+                                </div>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Compact Logout Button (Icon only) -->
+            <button class="mdc-icon-button logout-icon-btn" onclick="window.location.href='{% url 'logout' %}'" title="Logout" style="margin-right: 10px;color: #dc3545;width: 40px;height: 40px;border-radius: 50%;background-color: rgba(220, 53, 69, 0.1);">
+                <i class="mdi mdi-logout" style="font-size: 20px;"></i>
+            </button>
+
+
+        </div>
+    </div>
+</header>
+<!-- partial -->
+
+<style>
+    /* Style for Compact Logout Button */
+    .logout-icon-btn {
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .logout-icon-btn:hover {
+        background-color: #dc3545 !important;
+        color: white !important;
+        transform: rotate(90deg) scale(1.1);
+        box-shadow: 0 3px 6px rgba(220, 53, 69, 0.3);
+    }
+
+    .logout-icon-btn:active {
+        transform: rotate(90deg) scale(0.95);
+    }
+
+    /* Profile Dropdown Styles */
+    .mdc-menu-button {
+        background-color: #f8f9fa;
+        border-radius: 4px;
+        padding: 6px 12px;
+        transition: all 0.3s ease;
+    }
+
+    .mdc-menu-button:hover {
+        background-color: #e9ecef;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .figure {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        overflow: hidden;
+        margin-right: 8px;
+    }
+
+    .figure .user {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .user-name {
+        font-size: 14px;
+        font-weight: 500;
+        color: #333;
+    }
+
+    /* Smooth hover effects for admin menu item */
+    .mdc-list-item {
+        transition: all 0.3s ease;
+        border-radius: 4px;
+        margin: 4px;
+    }
+
+    .mdc-list-item:hover {
+        background-color: #f8f9fa;
+        transform: translateX(5px);
+    }
+
+    .mdc-list-item:hover a {
+        color: #007bff !important;
+    }
+
+    .mdc-list-item:hover .mdi-settings-outline {
+        color: #007bff !important;
+    }
+</style>

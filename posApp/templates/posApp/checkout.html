@@ -1,0 +1,127 @@
+{% load humanize %}
+
+<div class="container-fluid">
+    <form id="checkout-form">
+
+        <!-- Payable -->
+        <div class="form-group mb-3">
+            <label>Payable Amount</label>
+            <input type="text"
+                   id="payable_amount"
+                   class="form-control text-end fw-bold"
+                   value="{{ grand_total|intcomma }}"
+                   disabled>
+        </div>
+
+        <!-- Payment Method -->
+        <div class="form-group mb-3">
+            <label class="fw-bold">Payment Method</label>
+            <div class="d-flex gap-3 mt-1">
+                <div>
+                    <input type="radio" name="payment_method" id="pay_cash" value="cash" checked>
+                    <label for="pay_cash">Cash</label>
+                </div>
+                <div>
+                    <input type="radio" name="payment_method" id="pay_card" value="card" >
+                    <label for="pay_card">Card</label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tendered Amount (Cash only) -->
+        <div class="form-group mb-3" id="tendered_group">
+            <label>Amount Tendered</label>
+            <input type="number" step="any" id="tendered_amount" class="form-control text-end" value="0">
+        </div>
+
+        <!-- Change (Cash only) -->
+        <div class="form-group mb-3" id="change_group">
+            <label>Change</label>
+            <input type="text" id="payment_change" class="form-control text-end" disabled value="0">
+        </div>
+
+        <!-- Customer Phone -->
+        <div class="form-group mb-3">
+            <label>Customer Phone</label>
+            <input type="text" id="customer_phone" name="customer_phone" class="form-control text-end" placeholder="Enter 8-digit phone" maxlength="8" required>
+        </div>
+
+    </form>
+</div>
+
+<script>
+    $(function () {
+
+        // Get payable amount as float
+        function payableAmount() {
+            return parseFloat($('#payable_amount').val().replace(/,/g, '')) || 0;
+        }
+
+        // Update change dynamically
+        function updateChange() {
+            let tendered = parseFloat($('#tendered_amount').val()) || 0;
+            let payable = payableAmount();
+            let change = tendered - payable;
+            $('#payment_change').val(change.toLocaleString('en-US'));
+        }
+
+        // Toggle Cash / Card fields
+        $('input[name="payment_method"]').on('change', function () {
+            let method = $(this).val();
+            if (method === 'cash') {
+                $('#tendered_group').show();
+                $('#change_group').show();
+                $('#tendered_amount').val(0).focus();
+                $('#payment_change').val(0);
+            } else {
+                $('#tendered_group').hide();
+                $('#change_group').hide();
+                $('#tendered_amount').val('');
+                $('#payment_change').val('');
+            }
+        });
+
+        // Update change on tendered input
+        $('#tendered_amount').on('input', updateChange);
+
+        // Restrict customer phone to digits only, max 8
+        $('#customer_phone').on('input', function () {
+            this.value = this.value.replace(/\D/g, '').slice(0, 8);
+        });
+
+            // In checkout.html submit function:
+        $('#checkout-form').submit(function (e) {
+            e.preventDefault();
+
+            let method = $('input[name="payment_method"]:checked').val();
+            let payable = payableAmount();
+            let tendered = method === 'cash' ? parseFloat($('#tendered_amount').val()) || 0 : 0;
+            let change = method === 'cash' ? tendered - payable : 0;
+            let phone = $('#customer_phone').val();
+
+            if (phone.length !== 8) {
+                alert("Customer phone must be exactly 8 digits.");
+                return false;
+            }
+
+            // DEBUG: Log values
+            console.log("Payment Method:", method);
+            console.log("Tendered Amount:", tendered);
+            console.log("Change:", change);
+            console.log("Phone:", phone);
+
+
+            // ... your existing code ...
+
+            // Set values using IDs (NOT by name):
+            $('#h_tendered_amount').val(tendered);
+            $('#h_amount_change').val(change);
+            $('#h_customer_phone').val(phone);
+            $('#h_payment_method').val(method);
+
+            // Submit POS form
+            $('#pos-form').submit();
+        });
+
+    });
+</script>

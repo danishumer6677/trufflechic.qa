@@ -1,0 +1,216 @@
+{% load humanize %}
+{% load static %}
+
+<style>
+    #uni_modal .modal-footer { display: none; }
+    #outprint {font-family: Arial, sans-serif;font-size: 18px;color: #333;width: 120mm;margin: 0 auto;}
+    #outprint .header-center small { display: block; }
+    #outprint .d-flex { display: flex; justify-content: space-between; gap: 2px; margin:0; padding:0; }
+    #outprint .text-center { text-align: center; }
+    #outprint .text-end { text-align: right; }
+    #outprint .fw-bold { font-weight: bold; }
+    #outprint .col-1.5, #outprint .col-7, #outprint .col-2, #outprint .col-0.5 { padding: 0 1px; }
+    #outprint .item-row { margin: 0; padding: 0.5px 0; }
+    #outprint .item-row.fw-bold { margin-top: 0; padding-top: 0; }
+
+    .dashed-line {text-align: center;margin: 0 !important;padding: 0 !important; color: #000000;font-weight: bold;letter-spacing: 1px;font-size: 12px;line-height: 1; }
+    .compliment {margin-top: 8px;font-size: 18px;font-weight: 700;text-align: center;letter-spacing: 0.4px;line-height: 1.3;}
+    .qr-section { margin-top: 4px; padding-top: 0; text-align: center; }
+    .qr-code-center { display: inline-block; margin: 2px auto 3px auto; width: 70px; height: 70px; padding: 0; border: none; }
+    .qr-text { font-size: 15px; color: #666; margin-top: 2px; line-height: 1.1; text-align: center; }
+</style>
+
+<div class="container-fluid">
+
+    <div id="outprint">
+
+        <!-- Header -->
+        <div class="header-center text-center">
+            <img src="{% static 'posAPP/assets/material-admin/images/favicon.png' %}" alt="Cafe Logo" style="max-height:100px;">
+            <div class="qr-text">
+                Umm Lekhba,Shop 03,Building 91,<br>
+                Street 859,Zone 31 | +974-33322367 <br>
+<!--            trufflechic.qa@gmail.com<br>-->
+            </div>
+            <!--            <div class="compliment">Umm Lekhba,Shop 03,Building 91,<br>Street 859,Zone 31<br>+974-33322367 | trufflechic.qa@gmail.com<br></div>-->
+        </div>
+
+        <!-- Date / Time -->
+        <div class="d-flex">
+            <div class="text-end">{{ transaction.date_added|date:"d M, Y" }}</div>
+            <div class="text-end">{{ transaction.date_added|date:"H:i:s" }}</div>
+        </div>
+
+        <!-- Dashed line -->
+        <!--        <div class="dashed-line">&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;</div>-->
+        ---------------------------------------------------------------------------
+
+        <!-- Transaction Info -->
+        <div class="d-flex item-row">
+            <div>Served By:</div>
+            <div class="text-end">{{ cashier_name }}</div>
+        </div>
+        <div class="d-flex item-row">
+            <div>Trans. Code:</div>
+            <div class="text-end">{{ transaction.code }}</div>
+        </div>
+
+        {% if transaction.customer_phone %}
+        <div class="d-flex item-row">
+            <div>Cus. Ph:</div>
+            <div class="text-end">{{ transaction.customer_phone }}</div>
+        </div>
+        {% endif %}
+
+        <!-- Items Header -->
+        <div class="d-flex fw-bold item-row">
+            <div class="col-1.5 text-center">Qty</div>
+            <div class="col-7 text-start">Product</div>
+            <div class="col-3 text-end">Amount</div>
+        </div>
+
+<!--                <div class="dashed-line">&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;</div>-->
+        ---------------------------------------------------------------------------
+        <!-- Items -->
+        {% for item in salesItems %}
+        <div class="d-flex item-row">
+            <div class="col-1.5 text-center">{{ item.qty|floatformat:0 }}</div>
+            <div class="col-7 text-start"><small>{{ item.product_id }} | {{ item.price|intcomma }}</small></div>
+            <div class="col-3 text-end">{{ item.total|intcomma }}</div>
+        </div>
+        {% endfor %}
+
+        <!--        <div class="dashed-line">&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;</div>-->
+        ---------------------------------------------------------------------------
+
+        <!-- Totals -->
+        <div class="d-flex item-row fw-bold">
+            <div>Total:</div>
+            <div class="text-end">{{ transaction.grand_total|intcomma }}</div>
+        </div>
+
+        <!-- Payment Method -->
+        {% if transaction.payment_method %}
+        <div class="d-flex item-row">
+            <div>Payment:</div>
+            <div class="text-end">{{ transaction.payment_method|upper }}</div>
+        </div>
+        {% endif %}
+
+        <!-- Tendered & Change only if cash -->
+        {% if transaction.payment_method == "cash" %}
+        <div class="d-flex item-row">
+            <div>Collected:</div>
+            <div class="text-end">{{ transaction.tendered_amount|intcomma }}</div>
+        </div>
+        <div class="d-flex item-row">
+            <div>Change:</div>
+            <div class="text-end">{{ transaction.amount_change|intcomma }}</div>
+        </div>
+        {% endif %}
+
+        <!--        <div class="dashed-line">&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;</div>-->
+        ---------------------------------------------------------------------------
+
+
+        <!-- Compliment -->
+<!--        <div id="random-compliment" class="compliment"></div>-->
+
+        <!-- QR -->
+        <div class="qr-section">
+            <div class="qr-code-center">
+                <img src="{% static 'posAPP/assets/material-admin/images/qr.png' %}" alt="QR Code" style="width:100%; height:100%;">
+            </div>
+            <div class="qr-text">
+                Celebrate your special occasions with Truffle Chic.<br>Thank you!
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Buttons -->
+    <div class="d-flex w-100 justify-content-end">
+        <button class="btn btn-light btn-sm me-1" id="receipt_print">
+            <i class="mdi mdi-printer"></i> Print
+        </button>
+        <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">
+            <i class="mdi mdi-close"></i> Close
+        </button>
+    </div>
+
+</div>
+
+<script>
+    $(function () {
+
+        function getRandomCompliment() {
+            var compliments = [
+                "A little luxury in every bite.<br>Thank you for choosing Truffle Chic.",
+                "Thank you for choosing Truffle Chic <br>crafted with love and indulgence.",
+                "Handcrafted delights, just for you.<br>We appreciate your visit.",
+                "Sweet indulgence awaits <br>thank you for choosing Truffle Chic.",
+                "Indulge in elegance with every bite <br>at Truffle Chic. Thank you."
+            ];
+            return compliments[Math.floor(Math.random() * compliments.length)];
+        }
+
+        $('#random-compliment').html(getRandomCompliment());
+
+        $('#receipt_print').click(function () {
+            $('#random-compliment').html(getRandomCompliment());
+            var head = $('head').clone();
+            var receipt = $('#outprint').clone(true);
+            var el = $("<div>");
+
+            head.append(`
+                <style>
+                    body { background:#fff; font-family: Arial, sans-serif; margin:0; padding:0; }
+                    #outprint { width:120mm; font-size:18px; color:#000; }
+                    button { display:none; }
+
+                    .dashed-line {
+                        color: #000000 !important;
+                        -webkit-print-color-adjust: exact !important;
+                        color-adjust: exact !important;
+                        print-color-adjust: exact !important;
+                    }
+
+                    .dashed-line {
+                        text-align: center;
+                        margin: 5px 0 !important;
+                        color: #000000 !important;
+                        font-weight: bold !important;
+                        letter-spacing: 1px !important;
+                        font-size: 12px !important;
+                    }
+
+                    .d-flex { justify-content:space-between; margin:0; padding:0; }
+                    .item-row { padding:0.5px 0; margin:0; }
+                    .fw-bold { font-weight:bold; }
+                    .compliment { margin-top:8px; font-size:18px; font-weight:700; text-align:center; line-height:1.3; }
+                    .qr-section { margin-top:4px; padding-top:0; text-align:center; }
+                    .qr-code-center { width:70px; height:70px; margin:2px auto 3px auto; }
+                    .qr-text { font-size:15px; line-height:1.1; }
+                </style>
+            `);
+
+            el.append(head);
+            el.append(receipt);
+
+            start_loader();
+
+            var nw = window.open('', '_blank', "width=350,height=800");
+            nw.document.write(el.html());
+            nw.document.close();
+
+            setTimeout(() => {
+                nw.print();
+                setTimeout(() => {
+                    nw.close();
+                    end_loader();
+                }, 250);
+            }, 300);
+        });
+
+    });
+</script>

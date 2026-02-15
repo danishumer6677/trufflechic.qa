@@ -1,0 +1,61 @@
+{% load static %}
+
+<div class="container-fluid">
+    <div class="card shadow-sm mb-3" style="max-width: 400px; margin: auto; transition: transform 0.3s;">
+        <div class="card-body text-center">
+
+            <!-- Optional Image Placeholder -->
+            <!--
+            <img src="{% static 'path/to/image.jpg' %}"
+                 alt="{{ product.name }}"
+                 class="img-fluid rounded mb-3"
+                 style="max-height:150px; object-fit:cover;">
+            -->
+
+            <!-- Product Title -->
+            <h5 class="card-title fw-bold text-truncate">
+                {{ product.code }} - {{ product.name }}
+            </h5>
+
+            <!-- Category -->
+            <p class="mb-1">
+                <strong>Category:</strong> {{ product.category_id.name }}
+            </p>
+
+            <!-- Description -->
+            <p class="mb-2 text-muted small">
+                <strong>Description:</strong> {{ product.description|default:"No description available." }}
+            </p>
+
+            <!-- Price -->
+            <p class="mb-2">
+                <strong>Price:</strong> <span class="text-success fw-bold">${{ product.price|floatformat:2 }}</span>
+            </p>
+
+            <!-- Status Badge -->
+            <p class="mb-0">
+                <strong>Status:</strong>
+                {% if product.status == 1 %}
+                <span class="badge bg-success px-3 py-1">Active</span>
+                {% else %}
+                <span class="badge bg-danger px-3 py-1">Inactive</span>
+                {% endif %}
+            </p>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Hover effect for card */
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+
+    /* Responsive text truncation for long titles */
+    .text-truncate {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+</style>
